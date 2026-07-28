@@ -1,0 +1,39 @@
+version: 1
+name: dpo_ledger_tools_runtime_boundary
+
+description: Shared spreadsheet ledger schema and deterministic local workbook I/O.
+
+environments:
+  dtop:
+    role: build_test_orchestrate
+  ltop:
+    role: minimal_runtime
+
+module_policy:
+  workbook_io:
+    deploy_to_ltop: true
+    reason: Runtime consumers need deterministic local ledger access.
+  workbook_bootstrap:
+    deploy_to_ltop: conditional
+    condition: runtime_requires_local_seed_generation
+  network_calls:
+    deploy_to_ltop: false
+    reason: This package must remain local-file-only.
+  notebook_ui:
+    deploy_to_ltop: false
+    reason: Operator surfaces remain outside the shared package.
+
+required_module_metadata:
+  - module_name
+  - runtime_required
+  - owner
+  - depends_on
+  - python_version
+
+python_compatibility:
+  docassemble_or_solidity_connected: 3.9.11
+
+promotion_rules:
+  - workbook schema must remain backward compatible for required columns
+  - helpers must not introduce external network dependencies
+  - tests must cover workbook bootstrap and header integrity
